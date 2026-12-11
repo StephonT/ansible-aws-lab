@@ -1,0 +1,21 @@
+---
+# MODULE 6 EXERCISE: tear it all down (do this at the end of EVERY session)
+# Read docs/06-teardown.md first.
+#
+#   1. terminate instances tagged Project=ansible-lab, and wait  -> amazon.aws.ec2_instance
+#   2. find AMIs you own tagged Project=ansible-lab              -> amazon.aws.ec2_ami_info
+#   3. deregister them AND delete their snapshots                -> amazon.aws.ec2_ami
+#   4. delete the security group, then the key pair
+#   5. prove nothing is left (an *_info call plus an assert)
+# Order matters: a security group can't be deleted while an instance uses it.
+- name: Tear down the lab
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../vars/lab.yml
+  module_defaults:
+    group/amazon.aws.aws:
+      region: "{{ aws_region }}"
+
+  tasks: []

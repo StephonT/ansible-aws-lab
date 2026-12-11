@@ -1,0 +1,16 @@
+---
+# MODULE 4 EXERCISE: configure hosts found by the dynamic inventory
+# Read docs/04-configure.md first.
+#
+#   1. Create a role:  ansible-galaxy role init roles/webserver
+#   2. The role installs httpd + firewalld, opens http in firewalld,
+#      keeps SELinux enforcing, templates an index.html that shows
+#      inventory_hostname, instance_id, and placement.availability_zone
+#      (those come from the aws_ec2 inventory hostvars), and starts httpd.
+#   3. Target the tag-based group (role_web), never an IP.
+#   4. Bonus: a second play that checks the page with ansible.builtin.uri
+#      delegated to localhost.
+- name: Configure web servers
+  hosts: role_web
+  become: true
+  tasks: []

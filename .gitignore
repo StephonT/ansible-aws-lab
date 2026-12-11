@@ -1,0 +1,6 @@
+*.pem
+*.retry
+.venv/
+venv/
+__pycache__/
+.ansible/

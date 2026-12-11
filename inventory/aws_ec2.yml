@@ -1,0 +1,16 @@
+---
+# MODULE 3 EXERCISE: aws_ec2 dynamic inventory
+# The file name MUST end in aws_ec2.yml (or aws_ec2.yaml) for the plugin to accept it.
+#
+# Goals:
+#   - use the amazon.aws.aws_ec2 plugin, region us-east-1
+#   - only running instances tagged Project=ansible-lab
+#   - inventory hostnames come from the Name tag
+#   - ansible_host is set to the public IP
+#   - a group per Role tag, e.g. Role=web -> group "role_web"
+#
+# Look up:  ansible-doc -t inventory amazon.aws.aws_ec2
+#           (options: plugin, regions, filters, hostnames, compose, keyed_groups)
+# Test:     ansible-inventory --graph
+#           ansible-inventory --host ansible-lab-web01
+plugin: amazon.aws.aws_ec2

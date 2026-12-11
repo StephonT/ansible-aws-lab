@@ -1,0 +1,27 @@
+---
+# Everything the lab creates is tagged Project=ansible-lab so the
+# aws_ec2 inventory and the teardown playbook can find it.
+aws_region: us-east-1
+lab_project: ansible-lab
+lab_name_prefix: ansible-lab
+
+# Key pair: you generate this locally (see README), Ansible uploads the public half.
+lab_key_name: ansible-lab
+lab_public_key_file: "~/.ssh/ansible-lab.pub"
+
+# Instance
+lab_instance_name: ansible-lab-web01
+lab_instance_type: t3.micro
+lab_instance_role: web
+lab_root_volume_gb: 10
+
+# RHEL 9 pay-as-you-go images published by Red Hat (owner ID 309956199498).
+lab_ami_owner: "309956199498"
+lab_ami_name_filter: "RHEL-9.*_HVM-*-x86_64-*-Hourly2-GP3"
+
+# Extra CIDRs allowed to SSH, on top of the IP you run the provision playbook from.
+lab_extra_ssh_cidrs: []
+
+lab_common_tags:
+  Project: "{{ lab_project }}"
+  ManagedBy: ansible

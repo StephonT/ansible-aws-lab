@@ -1,0 +1,19 @@
+---
+# MODULE 5 EXERCISE: bake a golden AMI
+# Read docs/05-bake-ami.md first.
+#
+#   1. find the running lab instance by tag  -> amazon.aws.ec2_instance_info
+#   2. assert exactly one matched
+#   3. create an AMI from it, tagged Project=ansible-lab,
+#      with a timestamp in the name          -> amazon.aws.ec2_ami
+- name: Bake an AMI from the configured web server
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../vars/lab.yml
+  module_defaults:
+    group/amazon.aws.aws:
+      region: "{{ aws_region }}"
+
+  tasks: []

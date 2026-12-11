@@ -1,0 +1,46 @@
+---
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint and syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Ansible, linters, and boto3
+        run: pip install -r requirements.txt
+
+      - name: Install collections
+        run: ansible-galaxy collection install -r requirements.yml
+
+      - name: yamllint
+        run: yamllint .
+
+      - name: ansible-lint
+        run: ansible-lint
+
+      - name: Syntax check every playbook
+        # -i localhost, keeps the aws_ec2 inventory (which needs AWS credentials) out of this job
+        run: |
+          for pb in playbooks/*.yml; do
+            echo "::group::$pb"
+            ansible-playbook -i localhost, --syntax-check "$pb"
+            echo "::endgroup::"
+          done
