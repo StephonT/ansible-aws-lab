@@ -7,7 +7,7 @@ lab_name_prefix: ansible-lab
 
 # Key pair: you generate this locally (see README), Ansible uploads the public half.
 lab_key_name: ansible-lab
-lab_public_key_file: "~/.ssh/ansible-lab.pub"
+lab_public_key_file: "~/.ssh/streadwell.pub"
 
 # Instance
 lab_instance_name: ansible-lab-web01
