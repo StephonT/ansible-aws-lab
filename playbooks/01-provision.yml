@@ -26,4 +26,26 @@
     group/amazon.aws.aws:
       region: "{{ aws_region }}"
 
-  tasks: []
+  tasks: 
+    - name: Find default vpc
+      amazon.aws.ec2_vpc_net_info:
+        filters:
+          is-default: true
+      register: default_vpc
+    
+
+    - name: Display default VPC
+      ansible.builtin.debug:
+        var: default_vpc.vpcs[0].vpc_id
+        
+    - name: Find default subnet
+      amazon.aws.ec2_vpc_subnet_info:
+        filters:
+          vpc_id: "vpc-02e33453f0a62e49f"
+      register: default_subnet_vpc
+
+    - name: Find a default subnet
+      ansible.builtin.debug:
+        var:
+            
+
