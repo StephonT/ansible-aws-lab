@@ -19,6 +19,8 @@
   hosts: localhost
   connection: local
   gather_facts: false
+  vars:
+    public_ip_url: https://checkip.amazonaws.com
   vars_files:
     - ../vars/lab.yml
   # Sets region on every amazon.aws module so you don't repeat it.
@@ -32,20 +34,67 @@
         filters:
           is-default: true
       register: default_vpc
-    
+
 
     - name: Display default VPC
       ansible.builtin.debug:
-        var: default_vpc.vpcs[0].vpc_id
+        var: default_vpc['vpcs'][0]['vpc_id']
         
     - name: Find default subnet
       amazon.aws.ec2_vpc_subnet_info:
         filters:
-          vpc_id: "vpc-02e33453f0a62e49f"
-      register: default_subnet_vpc
+          vpc-id: "vpc-02e33453f0a62e49f"
+      register: default_subnet
 
-    - name: Find a default subnet
+    - name: Display default subnet
       ansible.builtin.debug:
-        var:
-            
+        var: default_subnet['subnets'][0]['subnet_id']
+
+    - name: Find public IP address
+      ansible.builtin.uri:
+        url: "{{ public_ip_url }}"
+        return_content: true
+      register: public_ip
+
+    - name: Display content
+      ansible.builtin.debug:
+        var: public_ip['content']
+
+
+    - name: Find the newest RHEl 9 AMI
+      register: rhel_amis
+      amazon.aws.ec2_ami_info:
+        owners: 
+          - "309956199498"
+        region: us-east-1
+        filters:
+          name: RHEL-9.*_HVM-*-x86_64-*-Hourly2-GP3 
+          architecture: x86_64 
+          state: available
+
+    - name: Display image results 
+      ansible.builtin.debug:
+        var: rhel_amis
+
+    - name: Pick the newest RHEL 9 image
+      ansible.builtin.set_fact:
+        lab_ami: "{{ rhel_amis.images | sort(attribute='creation_date') | last }}"
+
+    - name: Make sure the AMI search found something
+      ansible.builtin.assert:
+        that: rhel_amis.images | length > 0
+        fail_msg: "No RHEL 9 AMIs matched. Check owners/filters."
+
+    - name: Show which AMI will be used
+      ansible.builtin.debug:
+        msg: "Using {{ lab_ami.name }} ({{ lab_ami.image_id }})"
+
+    - name: create key pair using key_material obtained using 'file' lookup plugin
+      amazon.aws.ec2_key:
+        name: ansible_aws_keypair
+        key_material: "{{ lookup('file', '/home/streadwell/.ssh/streadwell.pub') }}"
+         
+    
+      
+      
 
