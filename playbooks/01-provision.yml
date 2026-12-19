@@ -31,16 +31,18 @@
     - name: Find default subnet
       amazon.aws.ec2_vpc_subnet_info:
         filters:
-          vpc-id: "vpc-02e33453f0a62e49f"
+          vpc-id: "{{ default_vpc_id }}"
+          default-for-az: true
       register: default_subnet
-    
+      
+
     - name: Ensure default subnet was found
       ansible.builtin.assert:
         that: default_subnet['subnets'] | length > 0
 
-    - name: Display default subnet
+    - name: Set default subnet
       ansible.builtin.set_fact:
-        default_subnet: "{{ default_subnet['subnets'][0]['subnet_id'] }}"
+        default_subnet_id: "{{ default_subnet['subnets'][0]['subnet_id'] }}"
 
     - name: Find public IP address
       ansible.builtin.uri:
@@ -62,38 +64,35 @@
       amazon.aws.ec2_ami_info:
         owners: 
           - "309956199498"
-        region: us-east-1
         filters:
           name: RHEL-9.*_HVM-*-x86_64-*-Hourly2-GP3 
           architecture: x86_64 
           state: available
-
-
-    - name: Pick the newest RHEL 9 image
-      ansible.builtin.set_fact:
-        lab_ami: "{{ rhel_amis.images | sort(attribute='creation_date') | last }}"
 
     - name: Make sure the AMI search found something
       ansible.builtin.assert:
         that: rhel_amis.images | length > 0
         fail_msg: "No RHEL 9 AMIs matched. Check owners/filters."
 
+    - name: Pick the newest RHEL 9 image
+      ansible.builtin.set_fact:
+        lab_ami: "{{ rhel_amis.images | sort(attribute='creation_date') | last }}"
+
+
     - name: Show which AMI will be used
       ansible.builtin.debug:
         msg: "Using {{ lab_ami.name }} ({{ lab_ami.image_id }})"
 
-    - name: Create RHEL AMI variable
-      ansible.builtin.set_fact:
-        rhel_ami_latest: "{{ lab_ami['image_id'] }}"
 
     - name: create key pair using key_material obtained using 'file' lookup plugin
       amazon.aws.ec2_key:
-        name: ansible_aws_keypair
-        key_material: "{{ lookup('file', '/home/streadwell/.ssh/streadwell.pub') }}"
+        name: Ansible_AWS_keypair
+        key_material: "{{ lookup('file', '/home/streadwell/.ssh/ansible-lab.pub') }}"
+        tags: "{{ lab_common_tags }}"
 
     - name: example2 ec2 group
       amazon.aws.ec2_security_group:
-        name: aws-ansible
+        name: AWS-Ansible
         description: 'Security group for aws-ansible project'
         vpc_id: "{{ default_vpc_id }}"
         rules:
@@ -104,17 +103,16 @@
           - cidr_ip: 0.0.0.0/0
             ports: [80]
             rule_desc: "allow port 80 from anywhere"
+        tags: "{{ lab_common_tags }}"
 
     - name: Launch the web instance
       amazon.aws.ec2_instance:
         name: "{{ lab_instance_name }}"
-        key_name: ansible_aws_keypair
+        key_name: Ansible_AWS_keypair
         instance_type: "{{ lab_instance_type }}"
-        image_id: "{{ rhel_ami_latest }}"
-        vpc_subnet_id: "{{ default_subnet }}"
-        security_group: aws-ansible
-        network_interfaces:
-          - assign_public_ip: true
+        image_id: "{{ lab_ami['image_id'] }}"
+        vpc_subnet_id: "{{ default_subnet_id }}"
+        security_group: AWS-Ansible
         tags:
           Project: "{{ lab_project }}"
           Role: "{{ lab_instance_role }}"
