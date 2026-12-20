@@ -35,7 +35,6 @@
           default-for-az: true
       register: default_subnet
       
-
     - name: Ensure default subnet was found
       ansible.builtin.assert:
         that: default_subnet['subnets'] | length > 0
@@ -90,7 +89,7 @@
         key_material: "{{ lookup('file', '/home/streadwell/.ssh/ansible-lab.pub') }}"
         tags: "{{ lab_common_tags }}"
 
-    - name: example2 ec2 group
+    - name: Create security group with rules
       amazon.aws.ec2_security_group:
         name: AWS-Ansible
         description: 'Security group for aws-ansible project'
