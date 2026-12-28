@@ -14,3 +14,8 @@
 # Test:     ansible-inventory --graph
 #           ansible-inventory --host ansible-lab-web01
 plugin: amazon.aws.aws_ec2
+regions:
+  - us-east-1
+filters:
+  instance-state-name: running
+  tag:Project: ansible-lab
