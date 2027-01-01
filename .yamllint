@@ -17,3 +17,4 @@ rules:
 ignore: |
   .venv/
   venv/
+  collections/ansible_collections/

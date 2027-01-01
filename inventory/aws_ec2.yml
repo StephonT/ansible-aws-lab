@@ -29,7 +29,7 @@ compose:
 
 keyed_groups:
   - key: tags.Role
-    prefix: role 
+    prefix: role
 
 groups:
   webservers: "tags.Role == 'web'"

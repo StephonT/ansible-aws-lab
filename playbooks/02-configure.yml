@@ -33,5 +33,4 @@
       delegate_to: localhost
       ansible.builtin.assert:
         that: instance_id in web_page.content
-        fail_msg: "Page did not contain {{ instance_id }}"    
-      
+        fail_msg: "Page did not contain {{ instance_id }}"
