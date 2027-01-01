@@ -1,0 +1,6 @@
+---
+webserver_services:
+  - httpd
+  - firewalld
+webserver_firewall_service: http 
+webserver_selinux_state: enforcing

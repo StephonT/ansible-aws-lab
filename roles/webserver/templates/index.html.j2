@@ -1,0 +1,3 @@
+Hostname: {{ ansible_facts['hostname']}}
+Instance ID: {{ instance_id | default('unknown') }}
+Availability Zone: {{  placement['availability_zone'] | default('unknown') }}

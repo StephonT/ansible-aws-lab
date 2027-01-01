@@ -1,0 +1,34 @@
+---
+- name: Install httpd and firewalld 
+  ansible.builtin.package:
+    name:
+      - httpd
+      - firewalld
+    state: present
+
+- name: Start and enable httpd and firewalld
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: "{{ webserver_services }}"
+
+- name: Allow http on firewall 
+  ansible.posix.firewalld:
+    service: http 
+    state: enabled 
+    permanent: true
+    immediate: true
+
+- name: Ensure selinux is enforcing
+  ansible.posix.selinux:
+    state: "{{ webserver_selinux_state }}"
+    policy: targeted
+
+- name: Create index.html file 
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+  notify: Restart httpd service 
+
+
