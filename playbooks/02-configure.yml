@@ -13,4 +13,25 @@
 - name: Configure web servers
   hosts: role_web
   become: true
+  roles:
+    - webserver
   tasks: []
+
+- name: Ensure page is active
+  hosts: role_web
+  gather_facts: false
+  tasks:
+    - name: Query web page
+      delegate_to: localhost
+      ansible.builtin.uri:
+        url: "http://{{ public_ip_address }}"
+        return_content: true
+        status_code: 200
+      register: web_page
+
+    - name: Make sure the page shows this instance
+      delegate_to: localhost
+      ansible.builtin.assert:
+        that: instance_id in web_page.content
+        fail_msg: "Page did not contain {{ instance_id }}"    
+      
