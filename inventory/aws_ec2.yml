@@ -19,3 +19,17 @@ regions:
 filters:
   instance-state-name: running
   tag:Project: ansible-lab
+
+# Use the NAME tag as the hostname
+hostnames:
+  - tag:Name
+
+compose:
+  ansible_host: public_ip_address
+
+keyed_groups:
+  - key: tags.Role
+    prefix: role 
+
+groups:
+  webservers: "tags.Role == 'web'"
