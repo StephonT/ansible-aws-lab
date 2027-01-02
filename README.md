@@ -20,6 +20,10 @@ AWS side. Push your work and ask for a review whenever you want.
 | 6 | [Teardown](docs/06-teardown.md) | `playbooks/99-teardown.yml` | `ec2_instance`, `ec2_ami`, `ec2_security_group`, `ec2_key` |
 | 7 | [CI/CD](docs/07-cicd.md) | `.github/workflows/deploy.yml` | GitHub Actions, OIDC, `iam_role` |
 
+## Interview prep
+
+Every guide in `docs/` ends with **Interview questions**, with the answers hidden in a click-to-expand block. Answer out loud first, then check.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every push and PR: `yamllint`, `ansible-lint`

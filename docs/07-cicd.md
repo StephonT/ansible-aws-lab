@@ -49,3 +49,47 @@ No long-lived secret exists anywhere.
 Gotcha: the provision playbook allows SSH from the IP that runs it. When the runner
 deploys, *its* IP replaces yours in the security group. Think about how you'd handle
 that (hint: `lab_extra_ssh_cidrs`, or skip SSH entirely with SSM).
+
+## Interview questions
+
+Try answering out loud before you open each answer.
+
+**1. Why is OIDC better than storing AWS access keys in GitHub secrets?**
+
+<details><summary>Answer</summary>
+
+No long-lived secret exists. GitHub issues a short-lived signed token per job, AWS STS exchanges it for temporary credentials, and the role's trust policy restricts which repo, branch or environment may assume it. Nothing useful can leak or needs rotating.
+
+</details>
+
+**2. What does the sub condition in the trust policy do?**
+
+<details><summary>Answer</summary>
+
+It pins which workflow identity may assume the role, for example repo:owner/ansible-aws-lab:environment:aws-lab. Without it, any GitHub repository could assume your role.
+
+</details>
+
+**3. CI versus CD in this project?**
+
+<details><summary>Answer</summary>
+
+CI runs on every push and PR: yamllint, ansible-lint and syntax checks, with no AWS access. CD is the gated deploy workflow that assumes the AWS role and runs the playbooks against real infrastructure.
+
+</details>
+
+**4. How would you add an approval gate before deploying?**
+
+<details><summary>Answer</summary>
+
+A GitHub environment (aws-lab) with required reviewers. The deploy job references the environment, so it waits for approval, and the OIDC sub claim includes the environment, so the AWS role only trusts approved runs.
+
+</details>
+
+**5. How would you run this same automation in Ansible Automation Platform instead?**
+
+<details><summary>Answer</summary>
+
+Store the project in AAP from Git, use the AWS credential type (or an assumed role), an inventory source for aws_ec2, job templates for provision/configure/teardown, and a workflow template to chain them with approvals and RBAC.
+
+</details>

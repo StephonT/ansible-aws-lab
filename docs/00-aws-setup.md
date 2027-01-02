@@ -56,3 +56,47 @@ The keys land in `~/.aws/credentials` with mode 600. Never put them in the repo,
 vars files, or chat.
 
 **Done when:** `aws sts get-caller-identity` shows the `ansible-lab` user.
+
+## Interview questions
+
+Try answering out loud before you open each answer.
+
+**1. What's the difference between a region and an Availability Zone, and why does it matter for high availability?**
+
+<details><summary>Answer</summary>
+
+A region is a separate geographic area (us-east-1). An AZ is one or more isolated datacenters inside a region with independent power and networking. Spreading instances across AZs survives a datacenter failure; spreading across regions survives a regional outage or meets data-residency needs. Most resources (instances, subnets, AMIs) are regional or zonal, so IDs don't carry between regions.
+
+</details>
+
+**2. Why shouldn't you use the root account's access keys for automation?**
+
+<details><summary>Answer</summary>
+
+Root has unlimited access that IAM policies can't restrict, and it can close the account. Keys leak (repos, logs, laptops). Use an IAM user or, better, a role with only the permissions the automation needs, turn on MFA for root, and keep root keys deleted.
+
+</details>
+
+**3. What's the difference between an IAM user and an IAM role?**
+
+<details><summary>Answer</summary>
+
+A user is a long-lived identity with long-lived credentials (password, access keys). A role has no credentials of its own; something assumes it (an EC2 instance, a Lambda, GitHub Actions via OIDC, another account) and gets temporary credentials from STS. Roles are preferred for workloads because nothing long-lived can leak.
+
+</details>
+
+**4. Security group vs network ACL?**
+
+<details><summary>Answer</summary>
+
+Security groups attach to ENIs (instances), are stateful (return traffic allowed automatically) and only have allow rules. NACLs attach to subnets, are stateless (you must allow return traffic), support allow and deny, and are evaluated in rule-number order.
+
+</details>
+
+**5. How do you keep a lab or dev account from running up a bill?**
+
+<details><summary>Answer</summary>
+
+AWS Budgets alerts, tagging everything so you can find it, automated teardown, right-sizing, and watching the hidden costs: public IPv4 addresses, EBS volumes and snapshots left behind, NAT gateways, and license surcharges like RHEL pay-as-you-go.
+
+</details>
